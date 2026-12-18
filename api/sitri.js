@@ -198,7 +198,8 @@ module.exports = async (req, res) => {
       const limpo = {};
       if (Number.isFinite(p.pagina)) limpo.pagina = Math.max(1, Math.min(71, Math.round(p.pagina)));
       if (Number.isFinite(p.percentual)) limpo.percentual = Math.max(0, Math.min(100, Math.round(p.percentual)));
-      if (typeof p.zoom === 'boolean') limpo.zoom = p.zoom;
+      if (typeof p.zoom === 'boolean') limpo.zoom = p.zoom ? 2.5 : 1;
+      else if (Number.isFinite(p.zoom)) limpo.zoom = Math.max(1, Math.min(4, Math.round(p.zoom * 100) / 100));
       limpo.atualizadoEm = new Date().toISOString();
       eu.progresso = Object.assign({}, eu.progresso || {}, limpo);
       await gravarUsuario(eu);
