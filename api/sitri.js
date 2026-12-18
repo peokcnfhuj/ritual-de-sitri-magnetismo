@@ -191,6 +191,27 @@ module.exports = async (req, res) => {
     }
     if (acao === 'eu') return enviar(res, 200, { usuario: publico(eu) });
 
+    if (acao === 'paginas') {
+      // Páginas do livro: só com sessão válida E conta autorizada.
+      // Os arquivos de dados ficam em api/_livro/ (prefixo _ = não vira rota
+      // nem arquivo estático na Vercel) e só saem por aqui, uma parte por vez.
+      if (eu.status !== 'autorizado') return enviar(res, 403, { erro: 'Conta aguardando autorização.' });
+      const parte = Number(b.parte);
+      if (!Number.isInteger(parte) || parte < 1 || parte > 24) {
+        return enviar(res, 400, { erro: 'Parte inválida.' });
+      }
+      try {
+        const arquivo = path.join(__dirname, '_livro',
+          '_paginas-' + String(parte).padStart(2, '0') + '.txt');
+        const bruto = fs.readFileSync(arquivo, 'utf8');
+        const paginas = bruto.match(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g) || [];
+        if (!paginas.length) return enviar(res, 500, { erro: 'Páginas indisponíveis.' });
+        return enviar(res, 200, { parte, paginas });
+      } catch (e) {
+        return enviar(res, 500, { erro: 'Páginas indisponíveis.' });
+      }
+    }
+
     if (acao === 'progresso') {
       if (eu.status !== 'autorizado') return enviar(res, 403, { erro: 'Conta aguardando autorização.' });
       const p = b.progresso;

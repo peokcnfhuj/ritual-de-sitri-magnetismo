@@ -1,1 +1,1 @@
-{"functions":{"api/sitri.js":{"maxDuration":30}}}
+{"functions": {"api/sitri.js": {"maxDuration": 30, "includeFiles": "api/_livro/**"}}}

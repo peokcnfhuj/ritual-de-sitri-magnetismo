@@ -591,10 +591,10 @@ function parteDe(p){return Math.ceil(p/PER);}
 function carregarParte(n){
   if(carregadas[n])return Promise.resolve();
   if(carregando[n])return carregando[n];
-  carregando[n]=new Promise(function(res,rej){
-    var s=document.createElement('script');s.src='livro/paginas-'+String(n).padStart(2,'0')+'.js';
-    s.onload=function(){carregadas[n]=true;res();};s.onerror=rej;document.head.appendChild(s);
-  });return carregando[n];
+  carregando[n]=chamar({acao:'paginas',parte:n}).then(function(d){
+    window.__PAGINAS=window.__PAGINAS||{};window.__PAGINAS[n]=d.paginas;carregadas[n]=true;
+  }).catch(function(e){delete carregando[n];throw e;});
+  return carregando[n];
 }
 function srcPagina(p){return window.__PAGINAS[parteDe(p)][(p-1)%PER];}
 function rotulo(p){
